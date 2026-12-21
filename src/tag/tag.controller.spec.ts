@@ -3,6 +3,8 @@ import { TagController } from './tag.controller';
 import { TagService } from './tag.service';
 import {TypeOrmModule} from "@nestjs/typeorm";
 import {TagEntity} from "./tag.entity";
+import {getRepositoryToken} from "@nestjs/typeorm";
+import {Repository} from "typeorm";
 
 describe('TagController', () => {
   let tagController: TagController;
@@ -10,9 +12,15 @@ describe('TagController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      imports: [TypeOrmModule.forRoot(), TypeOrmModule.forFeature([TagEntity])],
+      imports: [],
       controllers: [TagController],
-      providers: [TagService],
+      providers: [
+        TagService,
+        {
+          provide: getRepositoryToken(TagEntity),
+          useClass: Repository
+        }
+      ],
     }).compile();
 
     tagService = module.get<TagService>(TagService);
